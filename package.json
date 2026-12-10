@@ -1,0 +1,46 @@
+{
+  "name": "@lutv/luvus-tg-bridge",
+  "version": "0.1.0",
+  "description": "Zero-dependency Telegram proactive chat bridge for Luvus & Antigravity (agy)",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lutv/luvus-telegram.git"
+  },
+  "homepage": "https://github.com/lutv/luvus-telegram#readme",
+  "bugs": {
+    "url": "https://github.com/lutv/luvus-telegram/issues"
+  },
+  "bin": {
+    "luvus-tg-bridge": "./bin/luvus-tg-bridge.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "deploy/",
+    "scripts/",
+    ".env.example",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "luvus",
+    "antigravity",
+    "agy",
+    "telegram",
+    "ai-agents",
+    "proactive-agent"
+  ],
+  "scripts": {
+    "start": "node ./bin/luvus-tg-bridge.mjs start",
+    "test": "node --test test/*.test.mjs",
+    "check": "node ./bin/luvus-tg-bridge.mjs check"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Luvus Telegram Proactive Bridge
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=__WORKDIR__
+ExecStart=__NODE_BIN__ __ENTRYPOINT__
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target
