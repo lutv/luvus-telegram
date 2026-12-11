@@ -66,14 +66,24 @@ node ./bin/luvus-tg-bridge.mjs init
    luvus-tg-bridge
    ```
 
-### Linux Background Service (`systemd --user`)
-To keep the bridge running across reboots and terminal closes:
-```bash
-./scripts/install-service.sh
-sudo loginctl enable-linger "$USER"
-systemctl --user enable --now luvus-tg-bridge
-journalctl --user -u luvus-tg-bridge -f
-```
+### Running in Background & Auto-Start Across Reboots
+
+* **With Luvus Module (`Linux` & `macOS`):** When installed via `luvus module install lutv/luvus-telegram`, the bridge auto-starts detached whenever Luvus / `luvus server` starts (`start_with_luvus = true`) and keeps running after you close the Luvus TUI.
+* **Boot before opening Luvus (`OS Background Service`):**
+  * **Linux (`systemd --user`):**
+    ```bash
+    luvus-tg-bridge install-service   # or ./scripts/install-service.sh
+    sudo loginctl enable-linger "$USER"
+    systemctl --user enable --now luvus-tg-bridge
+    journalctl --user -u luvus-tg-bridge -f
+    ```
+  * **macOS (`launchd` LaunchAgent):**
+    ```bash
+    luvus-tg-bridge install-service   # or ./scripts/install-launchd.sh
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.lutv.luvus-tg-bridge.plist
+    tail -f ~/.config/luvus-tg-bridge/logs/stdout.log ~/.config/luvus-tg-bridge/logs/stderr.log
+    ```
+  * **Windows:** Run inside **WSL2** using the Linux (`systemd --user`) setup above.
 
 ## Telegram Commands
 

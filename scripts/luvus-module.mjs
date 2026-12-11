@@ -34,6 +34,47 @@ function isSystemdServiceActive() {
   }
 }
 
+function isLaunchdServiceActive() {
+  if (process.platform !== "darwin") return false;
+  const uid = typeof process.getuid === "function" ? process.getuid() : null;
+  if (uid == null) return false;
+  try {
+    const out = execFileSync(
+      "launchctl",
+      ["print", `gui/${uid}/com.lutv.luvus-tg-bridge`],
+      {
+        timeout: 3000,
+        stdio: ["ignore", "pipe", "ignore"],
+        encoding: "utf8",
+      }
+    );
+    return /state = running|pid = \d+/i.test(out);
+  } catch {
+    return false;
+  }
+}
+
+function getOsServiceStatus() {
+  if (isSystemdServiceActive()) {
+    return {
+      active: true,
+      label: "systemd user service: luvus-tg-bridge",
+      stopCmd: "systemctl --user stop luvus-tg-bridge",
+      restartCmd: "systemctl --user restart luvus-tg-bridge",
+    };
+  }
+  if (isLaunchdServiceActive()) {
+    const uid = typeof process.getuid === "function" ? process.getuid() : "$(id -u)";
+    return {
+      active: true,
+      label: "macOS launchd service: com.lutv.luvus-tg-bridge",
+      stopCmd: `launchctl bootout gui/${uid}/com.lutv.luvus-tg-bridge`,
+      restartCmd: `launchctl kickstart -k gui/${uid}/com.lutv.luvus-tg-bridge`,
+    };
+  }
+  return { active: false, label: "", stopCmd: "", restartCmd: "" };
+}
+
 function readPid() {
   try {
     const raw = fs.readFileSync(PID_FILE, "utf8").trim();
@@ -109,8 +150,9 @@ function cmdStartup() {
     console.log("[luvus-telegram] Autostart disabled (start_with_luvus=false).");
     return;
   }
-  if (isSystemdServiceActive()) {
-    console.log("[luvus-telegram] Already running via systemd user service.");
+  const osSvc = getOsServiceStatus();
+  if (osSvc.active) {
+    console.log(`[luvus-telegram] Already running via ${osSvc.label}.`);
     return;
   }
   const existingPid = cleanupStalePid();
@@ -130,8 +172,9 @@ function cmdStartup() {
 }
 
 function cmdStart() {
-  if (isSystemdServiceActive()) {
-    console.log("[luvus-telegram] Already running via systemd user service.");
+  const osSvc = getOsServiceStatus();
+  if (osSvc.active) {
+    console.log(`[luvus-telegram] Already running via ${osSvc.label}.`);
     return;
   }
   const existingPid = cleanupStalePid();
@@ -169,9 +212,10 @@ async function cmdStop() {
     return;
   }
 
-  if (isSystemdServiceActive()) {
+  const osSvc = getOsServiceStatus();
+  if (osSvc.active) {
     console.log(
-      "[luvus-telegram] Managed by systemd user service. Run: systemctl --user stop luvus-tg-bridge"
+      `[luvus-telegram] Managed by ${osSvc.label}. Run: ${osSvc.stopCmd}`
     );
     return;
   }
@@ -180,9 +224,10 @@ async function cmdStop() {
 }
 
 async function cmdRestart() {
-  if (isSystemdServiceActive()) {
+  const osSvc = getOsServiceStatus();
+  if (osSvc.active) {
     console.log(
-      "[luvus-telegram] Managed by systemd user service. Run: systemctl --user restart luvus-tg-bridge"
+      `[luvus-telegram] Managed by ${osSvc.label}. Run: ${osSvc.restartCmd}`
     );
     return;
   }
@@ -191,12 +236,12 @@ async function cmdRestart() {
 }
 
 function cmdStatus() {
-  const systemdActive = isSystemdServiceActive();
+  const osSvc = getOsServiceStatus();
   const pid = cleanupStalePid();
   const configStatus = checkTelegramConfig();
 
-  if (systemdActive) {
-    console.log("State: active (systemd user service: luvus-tg-bridge)");
+  if (osSvc.active) {
+    console.log(`State: active (${osSvc.label})`);
   } else if (pid) {
     console.log(`State: running (module daemon, pid ${pid})`);
   } else {

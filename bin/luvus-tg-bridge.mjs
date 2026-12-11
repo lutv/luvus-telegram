@@ -26,7 +26,7 @@ Usage:
   luvus-tg-bridge check | --check    Verify Luvus connectivity and Telegram config
   luvus-tg-bridge send <path> [cap]  Send a local file/artifact to Telegram
   luvus-tg-bridge init               Create ~/.config/luvus-tg-bridge/.env template (0600)
-  luvus-tg-bridge install-service    Install Linux systemd --user service unit
+  luvus-tg-bridge install-service    Install background service (Linux systemd / macOS launchd)
   luvus-tg-bridge --version | -v     Print version
   luvus-tg-bridge --help | -h        Show this help`);
 }
@@ -56,12 +56,20 @@ function runInit() {
 }
 
 function runInstallService() {
-  if (process.platform !== "linux") {
-    console.error("systemd --user service installer is supported on Linux only.");
-    process.exit(1);
+  if (process.platform === "linux") {
+    const script = path.join(PROJECT_ROOT, "scripts", "install-service.sh");
+    execFileSync("bash", [script], { stdio: "inherit" });
+    return;
   }
-  const script = path.join(PROJECT_ROOT, "scripts", "install-service.sh");
-  execFileSync("bash", [script], { stdio: "inherit" });
+  if (process.platform === "darwin") {
+    const script = path.join(PROJECT_ROOT, "scripts", "install-launchd.sh");
+    execFileSync("bash", [script], { stdio: "inherit" });
+    return;
+  }
+  console.error(
+    "Background service installer supports Linux (systemd --user) and macOS (launchd). On Windows, run inside WSL2."
+  );
+  process.exit(1);
 }
 
 const arg = process.argv[2] ?? "start";

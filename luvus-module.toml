@@ -38,6 +38,11 @@ id = "init"
 title = "Initialize ~/.config/luvus-tg-bridge/.env"
 command = ["node", "bin/luvus-tg-bridge.mjs", "init"]
 
+[[actions]]
+id = "install-service"
+title = "Install OS background service (systemd / launchd)"
+command = ["node", "bin/luvus-tg-bridge.mjs", "install-service"]
+
 [[settings]]
 key = "start_with_luvus"
 title = "Start automatically with Luvus"
