@@ -71,6 +71,41 @@ export function parseEnvFile(content) {
   return parsed;
 }
 
+const LUVUS_ENV_MAP = [
+  ["LUVUS_SETTING_BOT_TOKEN", "TELEGRAM_BOT_TOKEN"],
+  ["LUVUS_SETTING_ALLOWED_USER_ID", "TELEGRAM_ALLOWED_USER_ID"],
+  ["LUVUS_SETTING_ALLOWED_CHAT_ID", "TELEGRAM_ALLOWED_CHAT_ID"],
+  ["LUVUS_SETTING_ONLY_AGY", "ONLY_AGY"],
+  ["LUVUS_SETTING_AUTO_PUSH_ARTIFACTS", "AUTO_PUSH_ARTIFACTS"],
+  ["LUVUS_SETTING_PROJECTS_DIR", "PROJECTS_DIR"],
+  ["LUVUS_BIN_PATH", "LUVUS_BIN"],
+];
+
+const LUVUS_TARGET_KEYS = new Set(LUVUS_ENV_MAP.map(([, target]) => target));
+
+/**
+ * Merge `.env` defaults, `LUVUS_SETTING_*` / `LUVUS_BIN_PATH`, and explicit env vars.
+ * Precedence: non-empty explicit env > non-empty Luvus setting > `.env` file.
+ * @param {Record<string, string | undefined>} env
+ * @param {Record<string, string | undefined>} [fileVars]
+ * @returns {Record<string, string | undefined>}
+ */
+export function applyLuvusModuleSettings(env = {}, fileVars = {}) {
+  const merged = { ...fileVars };
+  for (const [luvusKey, targetKey] of LUVUS_ENV_MAP) {
+    const val = env[luvusKey];
+    if (val !== undefined && String(val).trim() !== "") {
+      merged[targetKey] = String(val);
+    }
+  }
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined) continue;
+    if (LUVUS_TARGET_KEYS.has(k) && String(v).trim() === "") continue;
+    merged[k] = v;
+  }
+  return merged;
+}
+
 /**
  * Resolve env vars by overlaying file defaults under existing `env`.
  * Never mutates `process.env`.
@@ -96,13 +131,7 @@ export function resolveEnvWithFile(env = process.env, { projectRoot = process.cw
     }
   }
 
-  const mergedEnv = { ...fileVars };
-  for (const [k, v] of Object.entries(env)) {
-    if (v !== undefined) {
-      mergedEnv[k] = v;
-    }
-  }
-  return { mergedEnv, loadedEnvPath };
+  return { mergedEnv: applyLuvusModuleSettings(env, fileVars), loadedEnvPath };
 }
 
 function parsePositiveInt(raw, fallback, label) {
@@ -123,12 +152,14 @@ export function loadConfig(
   env = process.env,
   { requireTelegram = true, loadFile = true, projectRoot = process.cwd() } = {}
 ) {
-  let effectiveEnv = env;
+  let effectiveEnv;
   let loadedEnvPath = null;
   if (loadFile) {
     const resolved = resolveEnvWithFile(env, { projectRoot });
     effectiveEnv = resolved.mergedEnv;
     loadedEnvPath = resolved.loadedEnvPath;
+  } else {
+    effectiveEnv = applyLuvusModuleSettings(env, {});
   }
 
   const botToken = (effectiveEnv.TELEGRAM_BOT_TOKEN ?? "").trim();

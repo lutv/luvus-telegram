@@ -1,0 +1,81 @@
+id = "lutv.luvus-telegram"
+name = "Telegram Bridge"
+version = "0.1.0"
+min_luvus_version = "0.13.0"
+description = "Zero-dependency Telegram proactive chat bridge for Luvus & Antigravity (agy) — chat, ask_question buttons, swipe-to-reply, and bidirectional files from your phone."
+platforms = ["linux", "macos"]
+
+[[startup]]
+command = ["node", "scripts/luvus-module.mjs", "startup"]
+
+[[actions]]
+id = "start"
+title = "Start Telegram Bridge"
+command = ["node", "scripts/luvus-module.mjs", "start"]
+
+[[actions]]
+id = "stop"
+title = "Stop Telegram Bridge"
+command = ["node", "scripts/luvus-module.mjs", "stop"]
+
+[[actions]]
+id = "restart"
+title = "Restart Telegram Bridge"
+command = ["node", "scripts/luvus-module.mjs", "restart"]
+
+[[actions]]
+id = "status"
+title = "Show Telegram Bridge status"
+command = ["node", "scripts/luvus-module.mjs", "status"]
+
+[[actions]]
+id = "check"
+title = "Check Luvus & Telegram configuration"
+command = ["node", "scripts/luvus-module.mjs", "check"]
+
+[[actions]]
+id = "init"
+title = "Initialize ~/.config/luvus-tg-bridge/.env"
+command = ["node", "bin/luvus-tg-bridge.mjs", "init"]
+
+[[settings]]
+key = "start_with_luvus"
+title = "Start automatically with Luvus"
+type = "bool"
+default = true
+
+[[settings]]
+key = "bot_token"
+title = "Telegram Bot Token (from @BotFather)"
+type = "string"
+secret = true
+
+[[settings]]
+key = "allowed_user_id"
+title = "Allowed Telegram User ID (from @userinfobot)"
+type = "string"
+default = ""
+
+[[settings]]
+key = "allowed_chat_id"
+title = "Allowed Chat ID (optional, defaults to User ID)"
+type = "string"
+default = ""
+
+[[settings]]
+key = "only_agy"
+title = "Filter agents strictly to Antigravity (agy)"
+type = "bool"
+default = true
+
+[[settings]]
+key = "auto_push_artifacts"
+title = "Auto-push newly created artifacts to Telegram"
+type = "bool"
+default = true
+
+[[settings]]
+key = "projects_dir"
+title = "Base projects directory for /new shorthand"
+type = "string"
+default = "~/Projects"

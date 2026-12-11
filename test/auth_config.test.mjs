@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { authorizeUpdate } from "../src/auth.mjs";
 import { loadConfig, parseEnvFile } from "../src/config.mjs";
@@ -110,4 +113,52 @@ test("authorizeUpdate allows only exact matching user and chat ID", () => {
     ).allowed,
     true
   );
+});
+
+test("loadConfig supports LUVUS_SETTING_* env vars with proper precedence", () => {
+  const cfg = loadConfig(
+    {
+      LUVUS_SETTING_BOT_TOKEN: VALID_ENV.TELEGRAM_BOT_TOKEN,
+      LUVUS_SETTING_ALLOWED_USER_ID: "55667788",
+      LUVUS_SETTING_ALLOWED_CHAT_ID: "-100112233",
+      LUVUS_SETTING_ONLY_AGY: "false",
+      LUVUS_SETTING_AUTO_PUSH_ARTIFACTS: "false",
+      LUVUS_SETTING_PROJECTS_DIR: "/tmp/custom-projects",
+      LUVUS_BIN_PATH: "/usr/local/bin/luvus-custom",
+    },
+    { loadFile: false }
+  );
+  assert.equal(cfg.botToken, VALID_ENV.TELEGRAM_BOT_TOKEN);
+  assert.equal(cfg.allowedUserId, "55667788");
+  assert.equal(cfg.allowedChatId, "-100112233");
+  assert.equal(cfg.onlyAgy, false);
+  assert.equal(cfg.autoPushArtifacts, false);
+  assert.equal(cfg.projectsDir, "/tmp/custom-projects");
+  assert.equal(cfg.luvusBin, "/usr/local/bin/luvus-custom");
+
+  // Precedence: explicit standard env > LUVUS_SETTING_* > .env file, and empty LUVUS_SETTING_* does not clobber .env
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cfg-precedence-"));
+  const envFile = path.join(tmpDir, ".env");
+  fs.writeFileSync(
+    envFile,
+    [
+      "TELEGRAM_BOT_TOKEN=111111111:FROM_ENV_FILE_SECRET_VALUE_999",
+      "TELEGRAM_ALLOWED_USER_ID=11223344",
+      "PROJECTS_DIR=/tmp/from-env-file",
+    ].join("\n")
+  );
+
+  const merged = loadConfig(
+    {
+      LUVUS_TG_ENV_FILE: envFile,
+      TELEGRAM_ALLOWED_USER_ID: "99990000",
+      LUVUS_SETTING_BOT_TOKEN: "",
+      LUVUS_SETTING_ALLOWED_USER_ID: "77778888",
+      LUVUS_SETTING_PROJECTS_DIR: "/tmp/from-luvus-setting",
+    },
+    { loadFile: true }
+  );
+  assert.equal(merged.botToken, "111111111:FROM_ENV_FILE_SECRET_VALUE_999");
+  assert.equal(merged.allowedUserId, "99990000");
+  assert.equal(merged.projectsDir, "/tmp/from-luvus-setting");
 });

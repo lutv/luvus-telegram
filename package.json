@@ -23,6 +23,7 @@
     "src/",
     "deploy/",
     "scripts/",
+    "luvus-module.toml",
     ".env.example",
     "README.md",
     "LICENSE"

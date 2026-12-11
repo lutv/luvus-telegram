@@ -26,13 +26,24 @@ Zero-dependency Node.js Telegram bridge for [**Luvus**](https://luvus.dev/) and 
 
 ## Installation
 
-### Option 1: Install via npm directly from GitHub
+### Option 1: Install as a Luvus Module (Recommended)
+```bash
+luvus module install lutv/luvus-telegram
+```
+Then configure your **Bot Token** and **Allowed User ID** directly in Luvus under **Settings → Modules → Telegram Bridge** (or via `~/.config/luvus-tg-bridge/.env`), and manage it anytime via:
+```bash
+luvus module run lutv.luvus-telegram start
+luvus module run lutv.luvus-telegram status
+luvus module run lutv.luvus-telegram check
+```
+
+### Option 2: Install via npm directly from GitHub
 ```bash
 npm install -g github:lutv/luvus-telegram
 luvus-tg-bridge init
 ```
 
-### Option 2: From source
+### Option 3: From source
 ```bash
 git clone https://github.com/lutv/luvus-telegram.git
 cd luvus-telegram
