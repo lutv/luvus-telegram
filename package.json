@@ -16,7 +16,7 @@
     "url": "https://github.com/lutv/luvus-telegram/issues"
   },
   "bin": {
-    "luvus-tg-bridge": "./bin/luvus-tg-bridge.mjs"
+    "luvus-tg-bridge": "bin/luvus-tg-bridge.mjs"
   },
   "files": [
     "bin/",
